@@ -308,6 +308,9 @@ export default function CompositeBuilder({ onSubmit, isLoading, savedExpressions
           <option value="small_scale">small_scale</option>
           <option value="hs300">沪深300</option>
           <option value="csi500">中证500</option>
+          <option value="csi1000">中证1000</option>
+          <option value="csi2000">中证2000</option>
+          <option value="semiconductor_comm">半导体+通信</option>
         </select>
         <input
           type="number"

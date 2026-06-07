@@ -237,12 +237,32 @@ def _mount_spa():
 
 
 # ---- Mount MCP at /mcp (both streamable-http and SSE) ----
-from .mcp_server import mcp as _mcp_server
+# Lazy init to avoid circular import deadlock between mcp.client.session
+# and pydantic.__getattr__ during module-level import of api_server.
+# streamable_http_app() / sse_app() are created on first HTTP request
+# instead of at import time.
 
-_mcp_app = _mcp_server.streamable_http_app()
-_mcp_sse_app = _mcp_server.sse_app()
-app.mount("/mcp", _mcp_app)
-app.mount("/mcp-sse", _mcp_sse_app)
+
+class _LazyMCPApp:
+    """ASGI wrapper that defers streamable_http_app() creation to first request."""
+
+    def __init__(self, factory):
+        self._factory = factory
+        self._app = None
+        self._lock = asyncio.Lock()
+
+    async def __call__(self, scope, receive, send):
+        if self._app is None:
+            async with self._lock:
+                if self._app is None:
+                    from .mcp_server import mcp as _mcp
+
+                    self._app = self._factory(_mcp)
+        await self._app(scope, receive, send)
+
+
+app.mount("/mcp", _LazyMCPApp(lambda m: m.streamable_http_app()))
+app.mount("/mcp-sse", _LazyMCPApp(lambda m: m.sse_app()))
 
 # ---- Serve chart images for email reports ----
 _CHARTS_DIR = Path(__file__).resolve().parent.parent / "reports" / "charts"

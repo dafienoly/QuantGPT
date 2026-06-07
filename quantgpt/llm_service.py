@@ -234,8 +234,9 @@ def call_deepseek(prompt: str) -> str:
             {"role": "user", "content": prompt},
         ],
         temperature=0.1,
-        max_tokens=256,
+        max_tokens=204800,
         timeout=30,
+        extra_body={"thinking": {"type": "disabled"}},
     )
     return clean_expression(resp.choices[0].message.content)
 
@@ -264,8 +265,9 @@ def call_fix_expression(expression: str, error: str, prompt: str) -> str:
             {"role": "user", "content": user},
         ],
         temperature=0.1,
-        max_tokens=256,
+        max_tokens=2048,
         timeout=30,
+        extra_body={"thinking": {"type": "disabled"}},
     )
     return clean_expression(resp.choices[0].message.content)
 

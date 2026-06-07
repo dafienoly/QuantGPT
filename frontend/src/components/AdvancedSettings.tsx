@@ -62,6 +62,7 @@ export default function AdvancedSettings({ values, onChange }: Props) {
                 <option value="csi500">中证500</option>
                 <option value="csi1000">中证1000</option>
                 <option value="csi2000">中证2000</option>
+                <option value="semiconductor_comm">半导体+通信 (60只)</option>
               </select>
             </label>
             <label className="block">

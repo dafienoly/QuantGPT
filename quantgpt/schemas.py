@@ -12,6 +12,12 @@ from datetime import datetime
 VALID_UNIVERSES = {"small_scale", "hs300", "csi500", "csi1000", "csi2000"}
 VALID_BENCHMARKS = {"hs300", "zz500", "csi1000", "sz50"}
 
+
+def get_all_universes() -> set[str]:
+    """Return all valid universe names, including custom pools from market_data."""
+    from .market_data import UNIVERSES as _CUSTOM
+    return VALID_UNIVERSES | set(_CUSTOM.keys())
+
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -33,8 +39,8 @@ def validate_date_format(cls, v: str | None) -> str | None:  # noqa: N805 (Pydan
 
 
 def validate_universe_value(cls, v: str) -> str:  # noqa: N805
-    if v not in VALID_UNIVERSES:
-        raise ValueError(f"universe 必须是 {VALID_UNIVERSES} 之一")
+    if v not in get_all_universes():
+        raise ValueError(f"universe 必须是 {sorted(get_all_universes())} 之一")
     return v
 
 
